@@ -10,6 +10,7 @@ import type {
   AppLifecycle,
   AppState,
   LifecycleProps,
+  LifecycleFn,
 } from './types';
 
 /**
@@ -163,5 +164,75 @@ export function createApp(options: CreateAppOptions): AppLifecycle {
     bootstrap,
     mount: svelteLifecycles.mount,
     unmount: svelteLifecycles.unmount,
+  };
+}
+
+/**
+ * Helper to run a lifecycle function (handles both single functions and arrays)
+ */
+async function runLifecycleFn<T>(
+  fn: LifecycleFn<T> | LifecycleFn<T>[],
+  props: T
+): Promise<void> {
+  if (Array.isArray(fn)) {
+    for (const f of fn) {
+      await f(props);
+    }
+  } else {
+    await fn(props);
+  }
+}
+
+/**
+ * Helper to combine Eldrin lifecycle with another single-spa lifecycle
+ *
+ * This is useful when you need more control over the Svelte app setup,
+ * or when integrating with other single-spa wrappers.
+ *
+ * @example
+ * ```ts
+ * import { createApp, combineLifecycles } from '@eldrin-project/eldrin-app-svelte';
+ * import singleSpaSvelte from 'single-spa-svelte';
+ * import App from './App.svelte';
+ * import migrations from './migrations';
+ *
+ * // Eldrin lifecycle for migrations
+ * const eldrinLifecycle = createApp({
+ *   name: 'my-app',
+ *   root: App,
+ *   migrations,
+ * });
+ *
+ * // Or combine with a custom Svelte lifecycle
+ * const customSvelteLifecycle = singleSpaSvelte({
+ *   component: App,
+ *   domElementGetter: () => document.getElementById('my-app'),
+ * });
+ *
+ * export const { bootstrap, mount, unmount } = combineLifecycles(
+ *   eldrinLifecycle,
+ *   customSvelteLifecycle
+ * );
+ * ```
+ */
+export function combineLifecycles<T = LifecycleProps>(
+  eldrinLifecycle: AppLifecycle<T>,
+  svelteLifecycle: AppLifecycle<T>
+): AppLifecycle<T> {
+  return {
+    bootstrap: async (props: T) => {
+      // Run Eldrin bootstrap first (migrations)
+      await runLifecycleFn(eldrinLifecycle.bootstrap, props);
+      // Then Svelte bootstrap
+      await runLifecycleFn(svelteLifecycle.bootstrap, props);
+    },
+    mount: async (props: T) => {
+      // Svelte handles mounting
+      await runLifecycleFn(svelteLifecycle.mount, props);
+    },
+    unmount: async (props: T) => {
+      // Svelte handles unmounting
+      await runLifecycleFn(svelteLifecycle.unmount, props);
+    },
   };
 }

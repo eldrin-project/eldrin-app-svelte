@@ -1,14 +1,15 @@
 /**
- * @eldrin-project/app-svelte
+ * @eldrin-project/eldrin-app-svelte
  *
  * Svelte adapter for Eldrin apps providing:
  * - createApp() factory for single-spa lifecycle with migration support
+ * - combineLifecycles() for advanced lifecycle composition
  * - Svelte stores for database access and auth
  *
  * @example
  * ```ts
  * // main.ts (single-spa entry point)
- * import { createApp } from '@eldrin-project/app-svelte';
+ * import { createApp } from '@eldrin-project/eldrin-app-svelte';
  * import App from './App.svelte';
  * import migrations from 'virtual:eldrin/migrations';
  *
@@ -23,7 +24,7 @@
  * ```svelte
  * <!-- Component using stores -->
  * <script>
- *   import { database, migrationsComplete, getAuthHeaders } from '@eldrin-project/app-svelte';
+ *   import { database, migrationsComplete, getAuthHeaders } from '@eldrin-project/eldrin-app-svelte';
  *
  *   let items = [];
  *
@@ -57,7 +58,7 @@
  */
 
 // Lifecycle factory
-export { createApp } from './createApp';
+export { createApp, combineLifecycles } from './createApp';
 
 // Stores
 export {
@@ -74,7 +75,9 @@ export {
 export type {
   CreateAppOptions,
   LifecycleProps,
+  LifecycleFn,
   AppLifecycle,
+  AppState,
   DatabaseContext,
   EldrinGlobal,
 } from './types';

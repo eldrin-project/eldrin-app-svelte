@@ -1,6 +1,6 @@
 {
   "name": "@eldrin-project/eldrin-app-svelte",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Svelte adapter for Eldrin apps providing single-spa lifecycle and database stores",
   "publishConfig": {
     "access": "public"
@@ -48,7 +48,7 @@
     "svelte": "^4.0.0 || ^5.0.0"
   },
   "dependencies": {
-    "@eldrin-project/eldrin-app-core": "^0.0.3",
+    "@eldrin-project/eldrin-app-core": "^0.0.5",
     "single-spa-svelte": "^2.1.0"
   },
   "devDependencies": {
